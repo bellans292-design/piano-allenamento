@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Piano di allenamento</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+       background: #F5F4F0; color: #1A1A1A; font-size: 15px; padding-bottom: 3rem; }
+.material-symbols-outlined { font-size: 18px; vertical-align: -4px; line-height: 1; user-select: none; }
+
+/* ── Header ── */
+.header { background: #3C3489; color: white; padding: 0.8rem 1rem 0;
+          position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+.header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.header-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+.settings-btn { background: rgba(255,255,255,0.18); border: none; color: white; border-radius: 8px;
+                padding: 5px 7px; cursor: pointer; display: flex; align-items: center; }
+.settings-btn .material-symbols-outlined { font-size: 20px; vertical-align: -4px; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex-shrink: 0; padding: 7px 12px 8px; border-radius: 9px 9px 0 0;
+       font-size: 12px; font-weight: 500; cursor: pointer; border: none;
+       background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.88);
+       display: flex; align-items: center; gap: 3px; }
+.tab .material-symbols-outlined { font-size: 14px; vertical-align: -2px; }
+.tab.active { background: white; color: #3C3489; }
+
+/* ── Panels ── */
+.panel { display: none; padding: 0.85rem; }
+.panel.active { display: block; }
+
+/* ── Toggle con tchoukball / estate ── */
+.period-toggle { display: flex; background: #E8E6F8; border-radius: 10px;
+                 padding: 3px; margin-bottom: 0.9rem; gap: 2px; }
+.ptab { flex: 1; padding: 7px 6px; text-align: center; border-radius: 8px;
+        font-size: 13px; font-weight: 500; cursor: pointer; color: #7B76C8;
+        transition: all 0.18s; line-height: 1.3; }
+.ptab.active { background: white; color: #3C3489;
+               box-shadow: 0 1px 5px rgba(60,52,137,0.15); }
+
+/* ── Week grid ── */
+.week { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; margin-bottom: 0.85rem; }
+.day { background: white; border-radius: 7px; padding: 5px 2px; text-align: center;
+       border: 1px solid #E0DED5; }
+.day-name { color: #999; font-size: 9px; margin-bottom: 1px; }
+.day-label { font-weight: 600; font-size: 10px; color: #bbb; }
+.day.sess-a { background: #EEEDFE; border-color: #AFA9EC; }
+.day.sess-a .day-label { color: #3C3489; }
+.day.sess-a-alt { background: #EEEDFE; border: 1px dashed #AFA9EC; }
+.day.sess-a-alt .day-label { color: #534AB7; }
+.day.sess-b-alt { background: #E1F5EE; border: 1px dashed #5DCAA5; }
+.day.sess-b-alt .day-label { color: #0F6E56; }
+.day.sess-b { background: #E1F5EE; border-color: #5DCAA5; }
+.day.sess-b .day-label { color: #085041; }
+.day.tchou { background: #FAEEDA; border-color: #EF9F27; }
+.day.tchou .day-label { color: #633806; }
+.day.outdoor { background: #F1EFE8; border-color: #c8c3b0; }
+.day.outdoor .day-label { color: #555; }
+
+/* ── Cards ── */
+.card { background: white; border-radius: 11px; margin-bottom: 0.65rem;
+        border: 1px solid #E0DED5; overflow: hidden; }
+.card-header { display: flex; align-items: center; justify-content: space-between;
+               padding: 0.65rem 0.9rem; cursor: pointer; gap: 8px; }
+.card-header:active { background: #F5F4F0; }
+.card-title { font-weight: 600; font-size: 14px; flex: 1;
+              display: flex; align-items: center; gap: 6px; }
+.card-meta { font-size: 11px; color: #999; margin-top: 2px; }
+.chevron .material-symbols-outlined { font-size: 16px; color: #aaa;
+  transition: transform 0.2s; display: block; }
+.card.open .chevron .material-symbols-outlined { transform: rotate(180deg); }
+.card-body { display: none; border-top: 1px solid #F0EEE8; }
+.card.open .card-body { display: block; }
+
+/* ── Warmup / Finisher ── */
+.warmup-box { background: #E1F5EE; padding: 0.55rem 0.9rem; font-size: 12.5px;
+              color: #085041; border-bottom: 1px solid #c8e8d8;
+              display: flex; align-items: flex-start; gap: 6px; }
+.warmup-box .material-symbols-outlined { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.finisher-box { background: #FAEEDA; padding: 0.55rem 0.9rem; font-size: 12.5px;
+                color: #633806; border-top: 1px solid #f0dfc0;
+                display: flex; align-items: flex-start; gap: 6px; }
+.finisher-box .material-symbols-outlined { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── Exercise list ── */
+.ex-list-header { display: grid; grid-template-columns: 1fr 46px 68px;
+                  gap: 4px; padding: 4px 0.9rem 3px;
+                  font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
+                  text-transform: uppercase; color: #bbb; border-bottom: 1px solid #F0EEE8; }
+.ex-list-header span:nth-child(2) { text-align: center; }
+.ex-list-header span:nth-child(3) { text-align: right; }
+.ex-item { border-bottom: 1px solid #F0EEE8; }
+.ex-item:last-child { border-bottom: none; }
+.ex-row { display: grid; grid-template-columns: 1fr 46px 68px;
+          gap: 4px; align-items: center; padding: 0.55rem 0.9rem; }
+.ex-name-area { min-width: 0; }
+.ex-name { font-weight: 600; font-size: 13px; }
+.ex-name-link { font-weight: 600; font-size: 13px; color: #3C3489; cursor: pointer;
+                display: flex; align-items: center; gap: 2px;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-name-link .material-symbols-outlined { font-size: 11px; opacity: 0.5; flex-shrink: 0; }
+.ex-note { font-size: 11px; color: #888; margin-top: 2px; line-height: 1.4; }
+.ex-sets-col { text-align: center; font-size: 12.5px; color: #666; white-space: nowrap; }
+
+/* ── Peso inline ── */
+.peso-col { text-align: right; }
+.peso-btn { display: inline-flex; align-items: center; gap: 3px; background: none;
+            border: none; cursor: pointer; padding: 4px 0; border-radius: 6px; }
+.peso-btn:active { opacity: 0.6; }
+.peso-val { font-size: 13.5px; font-weight: 700; color: #3C3489; }
+.peso-val.empty { color: #ccc; font-weight: 400; }
+.peso-btn .material-symbols-outlined { font-size: 14px; color: #AFA9EC; }
+.peso-ro { font-size: 13.5px; font-weight: 700; color: #3C3489;
+           display: block; text-align: right; padding: 4px 0; }
+.peso-ro.empty { color: #ccc; font-weight: 400; }
+.peso-edit-inline { display: none; background: #F8F7FF; border-top: 1px solid #E8E6F8;
+                    padding: 0.5rem 0.9rem; }
+.peso-edit-inline.open { display: block; }
+.peso-edit-row { display: flex; align-items: center; gap: 8px; }
+.peso-input { font-size: 17px; font-weight: 700; color: #3C3489;
+              border: 1.5px solid #AFA9EC; border-radius: 8px; padding: 6px 10px;
+              width: 90px; background: white; text-align: center;
+              -moz-appearance: textfield; }
+.peso-input::-webkit-inner-spin-button,
+.peso-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.peso-unit { font-size: 13px; color: #888; }
+.peso-confirm { background: #3C3489; color: white; border: none; border-radius: 8px;
+                padding: 7px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+                display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.peso-confirm .material-symbols-outlined { font-size: 14px; }
+.peso-hist { margin-top: 6px; font-size: 11px; color: #aaa;
+             display: flex; gap: 10px; flex-wrap: wrap; }
+.peso-hist-item { display: flex; gap: 3px; }
+.peso-hist-item span:first-child { color: #666; font-weight: 500; }
+
+/* ── Superset ── */
+.section-label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em;
+                 text-transform: uppercase; color: #aaa; padding: 0.45rem 0.9rem 0.1rem;
+                 display: flex; align-items: center; gap: 3px; }
+.section-label .material-symbols-outlined { font-size: 12px; }
+.superset { border-top: 1px solid #F0EEE8; }
+.superset-label { background: #EEEDFE; padding: 5px 0.9rem; font-size: 11.5px;
+                  color: #3C3489; font-style: italic; border-bottom: 1px solid #ccc9f0;
+                  display: flex; align-items: center; gap: 4px; }
+.superset-label .material-symbols-outlined { font-size: 13px; }
+.superset-label.green { background: #E1F5EE; color: #085041; border-color: #a0d9c5; }
+.superset .ex-item { background: #FAFAFE; }
+.superset.green .ex-item { background: #F5FBF8; }
+.new-badge { display: inline-block; font-size: 9px; padding: 1px 5px; border-radius: 4px;
+             background: #EAF3DE; color: #3B6D11; margin-left: 3px; font-weight: 500; }
+
+/* ── Badge ── */
+.badge { display: inline-block; font-size: 10.5px; font-weight: 700;
+         padding: 2px 8px; border-radius: 20px; }
+.badge-a { background: #EEEDFE; color: #3C3489; }
+.badge-b { background: #E1F5EE; color: #085041; }
+
+/* ── Tip ── */
+.tip { background: #F1EFE8; border-left: 3px solid #AFA9EC; border-radius: 0 8px 8px 0;
+       padding: 0.55rem 0.75rem; font-size: 12.5px; color: #444;
+       margin-bottom: 0.7rem; line-height: 1.5;
+       display: flex; align-items: flex-start; gap: 6px; }
+.tip .material-symbols-outlined { font-size: 15px; flex-shrink: 0; margin-top: 1px; color: #7B76C8; }
+.tip.green { border-left-color: #5DCAA5; }
+.tip.green .material-symbols-outlined { color: #0F6E56; }
+.tip.blue { border-left-color: #85B7EB; }
+.tip.blue .material-symbols-outlined { color: #185FA5; }
+.tip.orange { border-left-color: #EF9F27; }
+.tip.orange .material-symbols-outlined { color: #854F0B; }
+.tip-text { flex: 1; }
+.tip strong { font-weight: 600; color: #1A1A1A; }
+
+/* ── Casa / Attrezzi ── */
+.home-item { padding: 0.6rem 0.9rem; border-bottom: 1px solid #F0EEE8; }
+.home-item:last-child { border-bottom: none; }
+.home-name { font-weight: 600; font-size: 13.5px; }
+.home-note { font-size: 12px; color: #666; margin-top: 3px; line-height: 1.45; }
+.tag { display: inline-block; font-size: 9.5px; padding: 1px 6px;
+       border-radius: 4px; margin-left: 4px; font-weight: 500; }
+.tag-band { background: #E6F1FB; color: #185FA5; }
+.tag-man  { background: #FAEEDA; color: #854F0B; }
+.att-item { padding: 0.7rem 0.9rem; border-bottom: 1px solid #F0EEE8; }
+.att-item:last-child { border-bottom: none; }
+.att-name { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
+.att-also { font-size: 10.5px; color: #3B6D11; background: #EAF3DE;
+            display: inline-block; padding: 2px 7px; border-radius: 4px; margin-bottom: 5px; }
+.att-desc { font-size: 12.5px; color: #444; line-height: 1.55; }
+
+/* ── Guida ── */
+.app-section { margin-bottom: 0.85rem; }
+.app-section h3 { font-size: 13px; font-weight: 700; color: #3C3489; margin-bottom: 5px;
+                  display: flex; align-items: center; gap: 5px; }
+.app-section h3 .material-symbols-outlined { font-size: 15px; }
+.app-section h3.green { color: #085041; }
+.app-section p { font-size: 12.5px; color: #333; line-height: 1.6; }
+.app-section ul { padding-left: 1.1rem; }
+.app-section li { font-size: 12.5px; color: #333; line-height: 1.6; margin-bottom: 3px; }
+.divider { height: 1px; background: #ECEAE4; margin: 0.75rem 0; }
+
+/* ── Settings sheet ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; }
+.overlay.open { display: block; }
+.settings-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: white;
+                  border-radius: 18px 18px 0 0; padding: 0; z-index: 201;
+                  transform: translateY(100%); transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+                  max-height: 90vh; overflow-y: auto; }
+.settings-sheet.open { transform: translateY(0); }
+.sheet-handle { width: 36px; height: 4px; background: #D4D0C8; border-radius: 2px;
+                margin: 10px auto 0; }
+.sheet-header { display: flex; align-items: center; justify-content: space-between;
+                padding: 1rem 1rem 0.75rem; border-bottom: 1px solid #F0EEE8; }
+.sheet-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.sheet-close { background: #F1EFE8; border: none; border-radius: 8px; padding: 5px 8px;
+               cursor: pointer; color: #666; display: flex; align-items: center; }
+.sheet-close .material-symbols-outlined { font-size: 18px; vertical-align: -3px; }
+.sheet-body { padding: 1rem; }
+.setting-row { margin-bottom: 1rem; }
+.setting-label { font-size: 12px; font-weight: 600; color: #888; text-transform: uppercase;
+                 letter-spacing: 0.05em; margin-bottom: 5px; }
+.setting-select { width: 100%; font-size: 15px; padding: 10px 12px; border-radius: 10px;
+                  border: 1.5px solid #E0DED5; background: white; color: #1A1A1A;
+                  appearance: none; -webkit-appearance: none;
+                  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23888'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+                  background-repeat: no-repeat; background-position: right 12px center; }
+.setting-select:focus { outline: none; border-color: #AFA9EC; }
+.setting-note { font-size: 11.5px; color: #aaa; margin-top: 4px; line-height: 1.4; }
+.sheet-save { width: 100%; background: #3C3489; color: white; border: none; border-radius: 12px;
+              padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer;
+              display: flex; align-items: center; justify-content: center; gap: 6px;
+              margin-top: 0.5rem; }
+.sheet-save .material-symbols-outlined { font-size: 18px; }
+.sheet-divider { height: 1px; background: #F0EEE8; margin: 0.75rem 0; }
+.sheet-section-title { font-size: 11px; font-weight: 700; color: #aaa; text-transform: uppercase;
+                        letter-spacing: 0.06em; margin-bottom: 0.6rem; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════════════════════════════════ -->
+<div class="header">
+  <div class="header-row">
+    <div class="header-title">
+      <span class="material-symbols-outlined">exercise</span>Piano di allenamento
+    </div>
+    <button class="settings-btn" onclick="openSettings()">
+      <span class="material-symbols-outlined">settings</span>
+    </button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('allenamento')"><span class="material-symbols-outlined">fitness_center</span>Allenamento</div>
+    <div class="tab" onclick="showTab('casa')"><span class="material-symbols-outlined">home</span>Casa</div>
+    <div class="tab" onclick="showTab('attrezzi')"><span class="material-symbols-outlined">category</span>Attrezzi</div>
+    <div class="tab" onclick="showTab('guida')"><span class="material-symbols-outlined">menu_book</span>Guida</div>
+  </div>
+</div>
+
+<!-- ══════════════════ ALLENAMENTO ════════════════════════════════════════ -->
+<div id="panel-allenamento" class="panel active">
+
+  <div class="period-toggle">
+    <div class="ptab active" id="ptab-tchou" onclick="setPeriod('tchou')">
+      <span class="material-symbols-outlined" style="font-size:14px;vertical-align:-3px;">sports</span> Con tchoukball
+    </div>
+    <div class="ptab" id="ptab-estate" onclick="setPeriod('estate')">
+      <span class="material-symbols-outlined" style="font-size:14px;vertical-align:-3px;">wb_sunny</span> Estate
+    </div>
+  </div>
+
+  <div id="week-container"></div>
+  <div id="period-tip"></div>
+
+  <!-- SESSION A -->
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div>
+        <div class="card-title"><span class="badge badge-a">A</span><span class="material-symbols-outlined" style="color:#3C3489">exercise</span>Schiena, spalle e braccia</div>
+        <div class="card-meta" id="meta-a">~55 min · recupero 60–75 sec</div>
+      </div>
+      <div class="chevron"><span class="material-symbols-outlined">expand_more</span></div>
+    </div>
+    <div class="card-body">
+      <div class="warmup-box">
+        <span class="material-symbols-outlined">directions_walk</span>
+        <span><strong>Riscaldamento — 10 min</strong> · tapis roulant veloce o recumbent bike</span>
+      </div>
+      <div class="section-label"><span class="material-symbols-outlined">format_list_bulleted</span>Esercizi</div>
+      <div class="ex-list-header"><span>Esercizio</span><span>Serie</span><span>Peso</span></div>
+      <div class="ex-list">
+        <!-- LAT PULLDOWN -->
+        <div class="ex-item">
+          <div class="ex-row">
+            <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('lat-pulldown')">Lat pulldown<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Presa larga. Tira verso il petto. Scapole abbassate alla fine.</div></div>
+            <div class="ex-sets-col">3 × 10</div>
+            <div class="peso-col" id="pcol-lat-pulldown" onclick="togglePeso('lat-pulldown')"></div>
+          </div>
+          <div class="peso-edit-inline" id="edit-lat-pulldown">
+            <div class="peso-edit-row"><input class="peso-input" type="number" id="input-lat-pulldown" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('lat-pulldown',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+            <div class="peso-hist" id="hist-lat-pulldown"></div>
+          </div>
+        </div>
+        <!-- CABLE ROW -->
+        <div class="ex-item">
+          <div class="ex-row">
+            <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('cable-row')">Seated cable row<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Schiena dritta. Tira verso l'ombelico. Non oscillare.</div></div>
+            <div class="ex-sets-col">3 × 10</div>
+            <div class="peso-col" id="pcol-cable-row" onclick="togglePeso('cable-row')"></div>
+          </div>
+          <div class="peso-edit-inline" id="edit-cable-row">
+            <div class="peso-edit-row"><input class="peso-input" type="number" id="input-cable-row" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('cable-row',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+            <div class="peso-hist" id="hist-cable-row"></div>
+          </div>
+        </div>
+        <!-- SHOULDER PRESS -->
+        <div class="ex-item">
+          <div class="ex-row">
+            <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('shoulder-press')">Shoulder press<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Peso minimo. Falla per ultima le prime 2 settimane.</div></div>
+            <div class="ex-sets-col">3 × 8</div>
+            <div class="peso-col" id="pcol-shoulder-press" onclick="togglePeso('shoulder-press')"></div>
+          </div>
+          <div class="peso-edit-inline" id="edit-shoulder-press">
+            <div class="peso-edit-row"><input class="peso-input" type="number" id="input-shoulder-press" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('shoulder-press',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+            <div class="peso-hist" id="hist-shoulder-press"></div>
+          </div>
+        </div>
+        <!-- REAR DELT -->
+        <div class="ex-item">
+          <div class="ex-row">
+            <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('rear-delt')">Rear delt fly<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Peso leggero. Gomiti flessi. Non tirare con il collo.</div></div>
+            <div class="ex-sets-col">3 × 12</div>
+            <div class="peso-col" id="pcol-rear-delt" onclick="togglePeso('rear-delt')"></div>
+          </div>
+          <div class="peso-edit-inline" id="edit-rear-delt">
+            <div class="peso-edit-row"><input class="peso-input" type="number" id="input-rear-delt" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('rear-delt',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+            <div class="peso-hist" id="hist-rear-delt"></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-label"><span class="material-symbols-outlined">swap_horiz</span>Superset — nessun riposo tra i due, poi 75 sec</div>
+      <div class="superset">
+        <div class="superset-label"><span class="material-symbols-outlined">link</span>Bicipiti + Tricipiti · stesso cavo, gancio diverso</div>
+        <div class="ex-list-header"><span>Esercizio</span><span>Serie</span><span>Peso</span></div>
+        <div class="ex-list">
+          <div class="ex-item">
+            <div class="ex-row">
+              <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('bicep-curl')">Bicep curl machine<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Non dondolare. Discesa lenta (2 sec).</div></div>
+              <div class="ex-sets-col">3 × 12</div>
+              <div class="peso-col" id="pcol-bicep-curl" onclick="togglePeso('bicep-curl')"></div>
+            </div>
+            <div class="peso-edit-inline" id="edit-bicep-curl">
+              <div class="peso-edit-row"><input class="peso-input" type="number" id="input-bicep-curl" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('bicep-curl',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+              <div class="peso-hist" id="hist-bicep-curl"></div>
+            </div>
+          </div>
+          <div class="ex-item">
+            <div class="ex-row">
+              <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('tricep-pushdown')">Tricep pushdown<span class="material-symbols-outlined">open_in_new</span></div><span class="new-badge">nuovo</span><div class="ex-note">Gomiti fissi. Gancio in alto del rematore.</div></div>
+              <div class="ex-sets-col">3 × 12</div>
+              <div class="peso-col" id="pcol-tricep-pushdown" onclick="togglePeso('tricep-pushdown')"></div>
+            </div>
+            <div class="peso-edit-inline" id="edit-tricep-pushdown">
+              <div class="peso-edit-row"><input class="peso-input" type="number" id="input-tricep-pushdown" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('tricep-pushdown',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+              <div class="peso-hist" id="hist-tricep-pushdown"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="finisher-box"><span class="material-symbols-outlined">stairs</span><span><strong>Finisher — 8 min StairMaster</strong> · ritmo costante · non appoggiarti ai corrimano</span></div>
+    </div>
+  </div>
+
+  <!-- SESSION B -->
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)">
+      <div>
+        <div class="card-title"><span class="badge badge-b">B</span><span class="material-symbols-outlined" style="color:#085041">exercise</span>Gambe, glutei, petto e core</div>
+        <div class="card-meta" id="meta-b">~55 min · recupero 60–75 sec</div>
+      </div>
+      <div class="chevron"><span class="material-symbols-outlined">expand_more</span></div>
+    </div>
+    <div class="card-body">
+      <div class="warmup-box"><span class="material-symbols-outlined">directions_bike</span><span><strong>Riscaldamento — 10 min</strong> · recumbent bike o tapis roulant</span></div>
+      <div class="section-label"><span class="material-symbols-outlined">format_list_bulleted</span>Esercizi</div>
+      <div class="ex-list-header"><span>Esercizio</span><span>Serie</span><span>Peso</span></div>
+      <div class="ex-list">
+        <!-- LEG PRESS -->
+        <div class="ex-item">
+          <div class="ex-row">
+            <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('leg-press')">Leg press<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Piedi a larghezza spalle. Scendi a 90°. Schiena appoggiata.</div></div>
+            <div class="ex-sets-col">3 × 12</div>
+            <div class="peso-col" id="pcol-leg-press" onclick="togglePeso('leg-press')"></div>
+          </div>
+          <div class="peso-edit-inline" id="edit-leg-press">
+            <div class="peso-edit-row"><input class="peso-input" type="number" id="input-leg-press" placeholder="0" min="0" max="500" step="5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('leg-press',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+            <div class="peso-hist" id="hist-leg-press"></div>
+          </div>
+        </div>
+        <!-- HIP ABDUCTION -->
+        <div class="ex-item">
+          <div class="ex-row">
+            <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('hip-abduction')">Hip abduction<span class="material-symbols-outlined">open_in_new</span></div><span class="new-badge">nuovo</span><div class="ex-note">Apri lentamente, torna lentamente. Non rimbalzare.</div></div>
+            <div class="ex-sets-col">3 × 15</div>
+            <div class="peso-col" id="pcol-hip-abduction" onclick="togglePeso('hip-abduction')"></div>
+          </div>
+          <div class="peso-edit-inline" id="edit-hip-abduction">
+            <div class="peso-edit-row"><input class="peso-input" type="number" id="input-hip-abduction" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('hip-abduction',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+            <div class="peso-hist" id="hist-hip-abduction"></div>
+          </div>
+        </div>
+        <!-- PEC DECK -->
+        <div class="ex-item">
+          <div class="ex-row">
+            <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('pec-deck')">Pec deck<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Bracci all'altezza delle spalle. Gomiti leggermente flessi.</div></div>
+            <div class="ex-sets-col">3 × 12</div>
+            <div class="peso-col" id="pcol-pec-deck" onclick="togglePeso('pec-deck')"></div>
+          </div>
+          <div class="peso-edit-inline" id="edit-pec-deck">
+            <div class="peso-edit-row"><input class="peso-input" type="number" id="input-pec-deck" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('pec-deck',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+            <div class="peso-hist" id="hist-pec-deck"></div>
+          </div>
+        </div>
+        <!-- AB CRUNCH -->
+        <div class="ex-item">
+          <div class="ex-row">
+            <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('ab-crunch')">Ab crunch machine<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Contrai gli addominali prima. Espira durante la contrazione.</div></div>
+            <div class="ex-sets-col">3 × 15</div>
+            <div class="peso-col" id="pcol-ab-crunch" onclick="togglePeso('ab-crunch')"></div>
+          </div>
+          <div class="peso-edit-inline" id="edit-ab-crunch">
+            <div class="peso-edit-row"><input class="peso-input" type="number" id="input-ab-crunch" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('ab-crunch',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+            <div class="peso-hist" id="hist-ab-crunch"></div>
+          </div>
+        </div>
+      </div>
+      <div class="section-label"><span class="material-symbols-outlined">swap_horiz</span>Superset — stessa macchina, configurazione inversa</div>
+      <div class="superset green">
+        <div class="superset-label green"><span class="material-symbols-outlined">link</span>Leg extension + Leg curl · stessa macchina</div>
+        <div class="ex-list-header"><span>Esercizio</span><span>Serie</span><span>Peso</span></div>
+        <div class="ex-list">
+          <div class="ex-item">
+            <div class="ex-row">
+              <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('leg-extension')">Leg extension<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Spingi in avanti. Non bloccare il ginocchio in cima.</div></div>
+              <div class="ex-sets-col">3 × 12</div>
+              <div class="peso-col" id="pcol-leg-extension" onclick="togglePeso('leg-extension')"></div>
+            </div>
+            <div class="peso-edit-inline" id="edit-leg-extension">
+              <div class="peso-edit-row"><input class="peso-input" type="number" id="input-leg-extension" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('leg-extension',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+              <div class="peso-hist" id="hist-leg-extension"></div>
+            </div>
+          </div>
+          <div class="ex-item">
+            <div class="ex-row">
+              <div class="ex-name-area"><div class="ex-name-link" onclick="goToAttrezzo('leg-curl')">Leg curl<span class="material-symbols-outlined">open_in_new</span></div><div class="ex-note">Fianchi sempre appoggiati. Tira e torna lentamente.</div></div>
+              <div class="ex-sets-col">3 × 12</div>
+              <div class="peso-col" id="pcol-leg-curl" onclick="togglePeso('leg-curl')"></div>
+            </div>
+            <div class="peso-edit-inline" id="edit-leg-curl">
+              <div class="peso-edit-row"><input class="peso-input" type="number" id="input-leg-curl" placeholder="0" min="0" max="300" step="2.5"><span class="peso-unit">kg</span><button class="peso-confirm" onclick="savePeso('leg-curl',event)"><span class="material-symbols-outlined">check</span>Salva</button></div>
+              <div class="peso-hist" id="hist-leg-curl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="finisher-box"><span class="material-symbols-outlined">monitor_heart</span><span><strong>Finisher — 8 min tapis roulant</strong> · 1 min inclinazione 8–10% / 1 min piano × 4</span></div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <span class="material-symbols-outlined">trending_up</span>
+    <span class="tip-text"><strong>Progressione</strong> — Ogni 2–3 settimane, se le ultime 2 rip. dell'ultima serie ti sembrano gestibili, aumenta il peso di un gradino. Mai peso e ripetizioni insieme.</span>
+  </div>
+
+</div>
+
+<!-- ══════════════════ CASA ═══════════════════════════════════════════════ -->
+<div id="panel-casa" class="panel">
+  <div class="tip blue"><span class="material-symbols-outlined">info</span><span class="tip-text">15–20 min · 2–3 volte nei giorni di riposo · completamente opzionale</span></div>
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined" style="color:#185FA5">sports_gymnastics</span>Con gli elastici</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body">
+      <div class="home-item"><div class="home-name">Pull-apart <span class="tag tag-band">elastico</span></div><div class="home-note">Elastico davanti a braccia tese, allarga fino al petto · deltoidi posteriori · 3 × 15</div></div>
+      <div class="home-item"><div class="home-name">Hip abduction in piedi <span class="tag tag-band">elastico</span></div><div class="home-note">Elastico alle caviglie, alza la gamba di lato · glutei medi · 3 × 15 per lato</div></div>
+      <div class="home-item"><div class="home-name">Clamshell <span class="tag tag-band">elastico</span></div><div class="home-note">Sul fianco, ginocchia piegate, apri il ginocchio superiore · 3 × 15 per lato</div></div>
+      <div class="home-item"><div class="home-name">Squat con elastico <span class="tag tag-band">elastico</span></div><div class="home-note">Elastico sopra le ginocchia · squat a corpo libero · attiva i glutei · 3 × 12</div></div>
+    </div>
+  </div>
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined" style="color:#854F0B">sports_gymnastics</span>Con i manubri da 1 kg</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body">
+      <div class="home-item"><div class="home-name">Alzate laterali <span class="tag tag-man">1 kg</span></div><div class="home-note">Alza di lato fino all'altezza delle spalle · 3 × 15</div></div>
+      <div class="home-item"><div class="home-name">Alzate frontali <span class="tag tag-man">1 kg</span></div><div class="home-note">Un braccio alla volta in avanti · 3 × 12 per braccio</div></div>
+    </div>
+  </div>
+  <div class="tip green"><span class="material-symbols-outlined">info</span><span class="tip-text"><strong>Clamshell e hip abduction</strong> mantienili anche in estate — conservano la stabilità del ginocchio.</span></div>
+</div>
+
+<!-- ══════════════════ ATTREZZI ═══════════════════════════════════════════ -->
+<div id="panel-attrezzi" class="panel">
+  <div class="tip"><span class="material-symbols-outlined">info</span><span class="tip-text">Tocca il nome di un attrezzo nella schermata Allenamento per arrivare direttamente qui.</span></div>
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined" style="color:#633806">sprint</span>Cardio</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body">
+      <div class="att-item" id="tapis-roulant"><div class="att-name">Tapis roulant</div><div class="att-also">✓ come la chiami tu: tapis roulant</div><div class="att-desc">Nastro scorrevole su cui camminare o correre. Fila più lunga, vicino alle finestre. Pannello con velocità e inclinazione. Nel piano: riscaldamento (passo veloce) e finisher sessione B (intervalli inclinazione).</div></div>
+      <div class="att-item" id="recumbent-bike"><div class="att-name">Recumbent bike</div><div class="att-also">✓ come la chiami tu: «cyclette da seduta con seggiolino basso»</div><div class="att-desc">Cyclette con sedile reclinato e schienale. Le gambe pedalano quasi in orizzontale. Comoda per la schiena. Alternativa al tapis roulant nel riscaldamento.</div></div>
+      <div class="att-item" id="stairmaster"><div class="att-name">StairMaster</div><div class="att-also">✓ come la chiami tu: «macchina con i gradoni»</div><div class="att-desc">Due pedane che scendono simulando una scalinata. Maniglie laterali su cui non appoggiarsi. Finisher sessione A, 8 minuti a ritmo costante.</div></div>
+    </div>
+  </div>
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined" style="color:#3C3489">exercise</span>Schiena e spalle</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body">
+      <div class="att-item" id="lat-pulldown"><div class="att-name">Lat pulldown (lat machine)</div><div class="att-also">✓ come la chiami tu: «asta dall'alto che trascino fino alle spalle»</div><div class="att-desc">Seduta con blocca-cosce e barra appesa a un cavo dall'alto. Tiri la barra verso il petto. Allena dorsali e bicipiti.</div></div>
+      <div class="att-item" id="cable-row"><div class="att-name">Seated cable row</div><div class="att-also">✓ come la chiami tu: «rematore con panca fissa e maniglia»</div><div class="att-desc">Panca bassa con poggiapiedi e cavo a altezza media. Tiri la maniglia verso di te. Allena dorsali e bicipiti, rinforza la schiena.</div></div>
+      <div class="att-item" id="shoulder-press"><div class="att-name">Shoulder press machine</div><div class="att-also">nome alternativo: macchina per le spalle</div><div class="att-desc">Seduta con maniglie laterali all'altezza delle spalle che si spingono verso l'alto. Allena deltoidi e tricipiti. Parti con il peso minimo.</div></div>
+      <div class="att-item" id="rear-delt"><div class="att-name">Rear delt fly machine</div><div class="att-also">nome alternativo: macchina per i deltoidi posteriori</div><div class="att-desc">Spesso è la stessa macchina del pec deck, usata al contrario: ti siedi rivolta verso il cuscino frontale e allarghi le braccia verso l'esterno. Allena i deltoidi posteriori e migliora la postura.</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined" style="color:#3C3489">fitness_center</span>Braccia</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body">
+      <div class="att-item" id="bicep-curl"><div class="att-name">Bicep curl machine</div><div class="att-also">nome alternativo: macchina per i bicipiti</div><div class="att-desc">Seduta con supporto per i gomiti e barra da tirare piegando il gomito. I gomiti restano fissi. Allena esclusivamente i bicipiti.</div></div>
+      <div class="att-item" id="tricep-pushdown"><div class="att-name">Tricep pushdown ai cavi</div><div class="att-also">non è una macchina separata — stessa torretta del seated cable row, gancio in alto</div><div class="att-desc">In piedi davanti alla torretta, gancio in ALTO con barra dritta o corda. Si spinge verso il basso tenendo i gomiti fissi ai fianchi. Allena i tricipiti.</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined" style="color:#085041">exercise</span>Gambe e glutei</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body">
+      <div class="att-item" id="leg-press"><div class="att-name">Leg press</div><div class="att-also">✓ come la chiami tu: leg press</div><div class="att-desc">Seduta reclinata con pedana inclinata davanti. Si spinge la pedana con le gambe. Piedi a metà = più quadricipiti; in alto = più glutei.</div></div>
+      <div class="att-item" id="leg-extension"><div class="att-name">Leg extension</div><div class="att-also">✓ come la chiami tu: «quella in cui spingi su con le gambe»</div><div class="att-desc">Cuscino sulle caviglie dalla parte frontale. Si estendono le gambe verso l'alto. Stessa macchina del leg curl. Allena i quadricipiti.</div></div>
+      <div class="att-item" id="leg-curl"><div class="att-name">Leg curl</div><div class="att-also">✓ come la chiami tu: «quella in cui tiro su con le gambe»</div><div class="att-desc">Stessa macchina del leg extension, al contrario. Cuscino sulle caviglie posteriore. Si flettono le gambe tirando i talloni. Allena i femorali.</div></div>
+      <div class="att-item" id="hip-abduction"><div class="att-name">Hip abduction machine</div><div class="att-also">nome alternativo: macchina per l'abduzione dell'anca</div><div class="att-desc">Cuscini laterali sulle cosce dall'interno. Si aprono le gambe verso l'esterno. Allena i glutei medi, fondamentale per la stabilità del ginocchio.</div></div>
+      <div class="att-item" id="calf-raise"><div class="att-name">Calf raise machine</div><div class="att-also">✓ come la chiami tu: «quella con le spalle sotto all'asta»</div><div class="att-desc">Spallacci imbottiti sulle spalle collegati ai pesi. Si alzano i talloni con la forza dei polpacci. Non nel piano principale, usala liberamente.</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined" style="color:#085041">self_improvement</span>Petto e core</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body">
+      <div class="att-item" id="pec-deck"><div class="att-name">Pec deck (chest fly machine)</div><div class="att-also">✓ come la chiami tu: «quella in cui chiudo le braccia in avanti»</div><div class="att-desc">Bracci laterali con maniglie che si chiudono verso il centro davanti al petto. Spesso stessa macchina del rear delt fly. Allena i pettorali.</div></div>
+      <div class="att-item" id="ab-crunch"><div class="att-name">Ab crunch machine</div><div class="att-also">✓ come la chiami tu: «quella in cui porto in avanti lo schienale»</div><div class="att-desc">Schienale alto collegato ai pesi. Si porta il busto in avanti contraendo gli addominali. Senza stare a terra. Allena il retto addominale.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ GUIDA ══════════════════════════════════════════════ -->
+<div id="panel-guida" class="panel">
+  <div class="card open">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined">scale</span>Pesi e progressione</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body" style="padding:.9rem">
+      <div class="app-section"><h3><span class="material-symbols-outlined">help</span>Come impostare il peso</h3><p>Scegli un peso con cui completi tutte le ripetizioni mantenendo la forma, ma in cui le ultime 2–3 rip. dell'ultima serie richiedono sforzo reale.</p></div>
+      <div class="divider"></div>
+      <div class="app-section"><h3><span class="material-symbols-outlined">trending_up</span>Quando aumentare</h3><p>Ogni 2–3 settimane, se le ultime 2 rip. ti sembrano gestibili senza cedimenti, aumenta di un gradino. Mai peso e ripetizioni insieme.</p></div>
+      <div class="divider"></div>
+      <div class="app-section"><h3><span class="material-symbols-outlined">air</span>Respirazione</h3><p><strong>Espira durante lo sforzo.</strong> <strong>Inspira durante il ritorno.</strong> Non trattenere mai il respiro.</p></div>
+      <div class="divider"></div>
+      <div class="app-section"><h3><span class="material-symbols-outlined">timer</span>Recupero</h3><p>60–75 secondi. Usa il timer del telefono — senza cronometro si tende ad allungare i recuperi.</p></div>
+      <div class="divider"></div>
+      <div class="app-section"><h3><span class="material-symbols-outlined">swap_horiz</span>Superset</h3><p>Fai il primo esercizio, poi immediatamente il secondo (senza riposo). Poi riposa 75 sec. I due esercizi lavorano muscoli opposti.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined">directions_run</span>Attrezzi cardio</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body" style="padding:.9rem">
+      <div class="app-section"><h3 class="green"><span class="material-symbols-outlined">directions_walk</span>Tapis roulant — riscaldamento</h3><p>4,5–6 km/h, inclinazione 1–2%. Schiena dritta. Non appoggiarti ai corrimano.</p></div>
+      <div class="divider"></div>
+      <div class="app-section"><h3 class="green"><span class="material-symbols-outlined">monitor_heart</span>Tapis roulant — finisher</h3><p>~5–6 km/h. 1 min all'8–10% / 1 min all'1–2%, per 4 cicli (8 min totali).</p></div>
+      <div class="divider"></div>
+      <div class="app-section"><h3 class="green"><span class="material-symbols-outlined">directions_bike</span>Recumbent bike</h3><p>Leggera flessione del ginocchio (~15°) nel punto più lontano. Resistenza 3–5, ~70–80 rpm.</p></div>
+      <div class="divider"></div>
+      <div class="app-section"><h3 class="green"><span class="material-symbols-outlined">stairs</span>StairMaster</h3><p>Livello 4–6, 8 min costanti. <strong>Non appoggiarti ai corrimano.</strong> Passi completi. Schiena dritta.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)"><div><div class="card-title"><span class="material-symbols-outlined">accessibility_new</span>Postura</div></div><div class="chevron"><span class="material-symbols-outlined">expand_more</span></div></div>
+    <div class="card-body" style="padding:.9rem">
+      <div class="app-section"><ul>
+        <li>Schiena neutra, spalle abbassate, core lievemente contratto prima di ogni esercizio.</li>
+        <li>Non trattenere il respiro durante lo sforzo.</li>
+        <li>Dolore acuto (diverso dalla fatica) → fermati.</li>
+        <li>Primi 2–3 allenamenti: impara i movimenti, non spingere sull'intensità.</li>
+        <li>Dopo un'assenza: riduci il peso del 20% e riprendi gradualmente.</li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SETTINGS SHEET ════════════════════════════════════ -->
+<div class="overlay" id="overlay" onclick="closeSettings()"></div>
+<div class="settings-sheet" id="settings-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title"><span class="material-symbols-outlined">settings</span>Impostazioni</div>
+    <button class="sheet-close" onclick="closeSettings()"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <div class="sheet-body">
+    <div class="sheet-section-title">Giorni di allenamento</div>
+    <div class="setting-row">
+      <div class="setting-label">Sessione A (primo giorno)</div>
+      <select class="setting-select" id="set-dayA">
+        <option value="0">Lunedì</option><option value="1">Martedì</option>
+        <option value="2">Mercoledì</option><option value="3">Giovedì</option>
+        <option value="4">Venerdì</option><option value="5">Sabato</option><option value="6">Domenica</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">Sessione B (secondo giorno)</div>
+      <select class="setting-select" id="set-dayB">
+        <option value="0">Lunedì</option><option value="1">Martedì</option>
+        <option value="2">Mercoledì</option><option value="3">Giovedì</option>
+        <option value="4" selected>Venerdì</option><option value="5">Sabato</option><option value="6">Domenica</option>
+      </select>
+    </div>
+    <div class="sheet-divider"></div>
+    <div class="sheet-section-title">Giorno alternativo</div>
+    <div class="setting-row">
+      <div class="setting-label">Giorno</div>
+      <select class="setting-select" id="set-dayAlt">
+        <option value="-1">Nessuno</option>
+        <option value="0">Lunedì</option><option value="1">Martedì</option>
+        <option value="2">Mercoledì</option><option value="3">Giovedì</option>
+        <option value="4">Venerdì</option><option value="5">Sabato</option><option value="6">Domenica</option>
+      </select>
+      <div class="setting-note">Se c'è un giorno in cui puoi fare la sessione in modo flessibile, indicalo qui</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">Sessione associata</div>
+      <select class="setting-select" id="set-dayAltSession">
+        <option value="A">Sessione A</option>
+        <option value="B">Sessione B</option>
+      </select>
+      <div class="setting-note">Quale sessione corrisponde a questo giorno alternativo?</div>
+    </div>
+    <div class="sheet-divider"></div>
+    <div class="sheet-section-title">Tchoukball</div>
+    <div class="setting-row">
+      <div class="setting-label">Giorno di allenamento</div>
+      <select class="setting-select" id="set-dayTchou">
+        <option value="0">Lunedì</option><option value="1">Martedì</option>
+        <option value="2">Mercoledì</option><option value="3" selected>Giovedì</option>
+        <option value="4">Venerdì</option><option value="5">Sabato</option><option value="6">Domenica</option>
+      </select>
+      <div class="setting-note">Usato solo nel periodo «Con tchoukball»</div>
+    </div>
+    <button class="sheet-save" onclick="saveSettings()">
+      <span class="material-symbols-outlined">check</span>Salva impostazioni
+    </button>
+  </div>
+</div>
+
+<script>
+const DAY_NAMES = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+
+// ── Defaults ─────────────────────────────────────────────────────────────
+const DEFAULT_SETTINGS = { dayA: 0, dayB: 4, dayTchou: 3, dayAlt: -1, dayAltSession: 'A' };
+// dayAlt: -1 = nessuno; 0-6 = giorno della settimana
+const DEFAULT_PERIOD = 'tchou';
+
+// ── Load / save ───────────────────────────────────────────────────────────
+function loadSettings() {
+  try { return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem('piano_settings') || '{}')); }
+  catch(e) { return {...DEFAULT_SETTINGS}; }
+}
+function loadPeriod() {
+  return localStorage.getItem('piano_period') || DEFAULT_PERIOD;
+}
+function loadPesiData() {
+  try { return JSON.parse(localStorage.getItem('piano_pesi_v2') || '{}'); }
+  catch(e) { return {}; }
+}
+function savePesiData(d) {
+  try { localStorage.setItem('piano_pesi_v2', JSON.stringify(d)); } catch(e) {}
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('it-IT', {day:'2-digit',month:'2-digit',year:'2-digit'});
+}
+
+// ── Period toggle ─────────────────────────────────────────────────────────
+function setPeriod(p) {
+  localStorage.setItem('piano_period', p);
+  document.getElementById('ptab-tchou').classList.toggle('active', p === 'tchou');
+  document.getElementById('ptab-estate').classList.toggle('active', p === 'estate');
+  renderWeek();
+  renderPeriodTip();
+  renderSessionMeta();
+}
+
+// ── Week calendar ─────────────────────────────────────────────────────────
+function renderWeek() {
+  const s = loadSettings();
+  const period = loadPeriod();
+  const days = Array.from({length: 7}, (_,i) => ({ idx: i, cls: '', label: '—' }));
+
+  // Session A (primary)
+  days[s.dayA].cls = 'sess-a'; days[s.dayA].label = 'A';
+  // Session B (primary)
+  days[s.dayB].cls = 'sess-b'; days[s.dayB].label = 'B';
+
+  // Explicit alternative day (if set and not conflicting)
+  if (s.dayAlt >= 0 && days[s.dayAlt].cls === '') {
+    days[s.dayAlt].cls = 'sess-' + (s.dayAltSession === 'B' ? 'b' : 'a') + '-alt';
+    days[s.dayAlt].label = s.dayAltSession;
+  }
+
+  // Tchou or outdoor
+  const dT = s.dayTchou;
+  if (period === 'tchou') {
+    if (days[dT].cls === '') { days[dT].cls = 'tchou'; days[dT].label = 'Tchou'; }
+  } else {
+    if (days[dT].cls === '') { days[dT].cls = 'outdoor'; days[dT].label = 'camm.'; }
+    if (days[5].cls === '')  { days[5].cls = 'outdoor';  days[5].label = 'bici'; }
+  }
+
+  document.getElementById('week-container').innerHTML =
+    `<div class="week">${days.map(d =>
+      `<div class="day ${d.cls}"><div class="day-name">${DAY_NAMES[d.idx]}</div><div class="day-label">${d.label}</div></div>`
+    ).join('')}</div>`;
+}
+
+function renderPeriodTip() {
+  const s = loadSettings();
+  const period = loadPeriod();
+  const tipEl = document.getElementById('period-tip');
+  const altStr = (s.dayAlt >= 0)
+    ? ` o <strong>${DAY_NAMES[s.dayAlt]}</strong> (sess. ${s.dayAltSession})`
+    : '';
+  if (period === 'tchou') {
+    tipEl.innerHTML = `<div class="tip"><span class="material-symbols-outlined">info</span><span class="tip-text"><strong>${DAY_NAMES[s.dayA]}</strong> (sess. A) · <strong>${DAY_NAMES[s.dayB]}</strong> (sess. B)${altStr} · tchoukball il <strong>${DAY_NAMES[s.dayTchou]}</strong>. Tocca il peso ✏️ per aggiornarlo.</span></div>`;
+  } else {
+    tipEl.innerHTML = `<div class="tip orange"><span class="material-symbols-outlined">wb_sunny</span><span class="tip-text"><strong>Estate — pausa tchoukball.</strong> Le sessioni in palestra rimangono identiche. Camminate e bici coprono il cardio.</span></div>`;
+  }
+}
+
+function renderSessionMeta() {
+  const s = loadSettings();
+  const altA = (s.dayAlt >= 0 && s.dayAltSession === 'A') ? ` o ${DAY_NAMES[s.dayAlt]}` : '';
+  const altB = (s.dayAlt >= 0 && s.dayAltSession === 'B') ? ` o ${DAY_NAMES[s.dayAlt]}` : '';
+  document.getElementById('meta-a').textContent =
+    `${DAY_NAMES[s.dayA]}${altA} · ~55 min · recupero 60–75 sec`;
+  document.getElementById('meta-b').textContent =
+    `${DAY_NAMES[s.dayB]}${altB} · ~55 min · recupero 60–75 sec`;
+}
+
+// ── Settings sheet ────────────────────────────────────────────────────────
+function openSettings() {
+  const s = loadSettings();
+  document.getElementById('set-dayA').value = s.dayA;
+  document.getElementById('set-dayB').value = s.dayB;
+  document.getElementById('set-dayTchou').value = s.dayTchou;
+  document.getElementById('set-dayAlt').value = s.dayAlt;
+  document.getElementById('set-dayAltSession').value = s.dayAltSession;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('settings-sheet').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('settings-sheet').classList.remove('open');
+}
+function saveSettings() {
+  const s = {
+    dayA: parseInt(document.getElementById('set-dayA').value),
+    dayB: parseInt(document.getElementById('set-dayB').value),
+    dayTchou: parseInt(document.getElementById('set-dayTchou').value),
+    dayAlt: parseInt(document.getElementById('set-dayAlt').value),
+    dayAltSession: document.getElementById('set-dayAltSession').value,
+  };
+  try { localStorage.setItem('piano_settings', JSON.stringify(s)); } catch(e) {}
+  closeSettings();
+  renderWeek();
+  renderPeriodTip();
+  renderSessionMeta();
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.closest('.tab').classList.add('active');
+  window.scrollTo(0, 0);
+}
+function toggle(header) { header.closest('.card').classList.toggle('open'); }
+
+// ── Navigate to attrezzo ──────────────────────────────────────────────────
+function goToAttrezzo(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-attrezzi').classList.add('active');
+  document.querySelectorAll('.tab')[2].classList.add('active');
+  document.querySelectorAll('#panel-attrezzi .card').forEach(c => c.classList.add('open'));
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.style.transition = 'background 0.3s';
+    el.style.background = '#FFFDE7';
+    setTimeout(() => el.style.background = '', 1800);
+  }, 80);
+}
+
+// ── Peso tracker ──────────────────────────────────────────────────────────
+const MACHINES = ['lat-pulldown','cable-row','shoulder-press','rear-delt',
+                  'bicep-curl','tricep-pushdown','leg-press','hip-abduction',
+                  'pec-deck','ab-crunch','leg-extension','leg-curl'];
+
+function renderAll() {
+  const data = loadPesiData();
+  MACHINES.forEach(id => {
+    const entry = data[id] || {};
+    const kg = entry.current ? entry.current.kg : null;
+    const col = document.getElementById('pcol-' + id);
+    if (col) {
+      col.innerHTML = `<button class="peso-btn"><span class="peso-val${kg===null?' empty':''}">${kg!==null?kg+' kg':'—'}</span><span class="material-symbols-outlined">edit</span></button>`;
+    }
+    const hist = document.getElementById('hist-' + id);
+    if (hist) {
+      hist.innerHTML = entry.history && entry.history.length
+        ? entry.history.slice(-3).reverse().map(h =>
+            `<span class="peso-hist-item"><span>${h.kg} kg</span><span>${fmtDate(h.date)}</span></span>`
+          ).join('') : '';
+    }
+    const inp = document.getElementById('input-' + id);
+    if (inp && kg !== null) inp.placeholder = kg;
+  });
+}
+
+function togglePeso(id) {
+  const area = document.getElementById('edit-' + id);
+  if (!area) return;
+  const wasOpen = area.classList.contains('open');
+  document.querySelectorAll('.peso-edit-inline.open').forEach(a => a.classList.remove('open'));
+  if (!wasOpen) {
+    area.classList.add('open');
+    setTimeout(() => { const i = document.getElementById('input-'+id); if(i){i.value='';i.focus();} }, 60);
+  }
+}
+
+function savePeso(id, ev) {
+  ev.stopPropagation();
+  const inp = document.getElementById('input-' + id);
+  const val = parseFloat(inp.value);
+  if (isNaN(val) || val <= 0) {
+    inp.style.borderColor = '#e55';
+    setTimeout(() => inp.style.borderColor = '', 900);
+    return;
+  }
+  const data = loadPesiData();
+  if (!data[id]) data[id] = { current: null, history: [] };
+  if (data[id].current) {
+    data[id].history.push(data[id].current);
+    if (data[id].history.length > 6) data[id].history.shift();
+  }
+  data[id].current = { kg: val, date: new Date().toISOString() };
+  savePesiData(data);
+  document.getElementById('edit-' + id).classList.remove('open');
+  renderAll();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+(function init() {
+  const p = loadPeriod();
+  document.getElementById('ptab-tchou').classList.toggle('active', p === 'tchou');
+  document.getElementById('ptab-estate').classList.toggle('active', p === 'estate');
+  renderWeek();
+  renderPeriodTip();
+  renderSessionMeta();
+  renderAll();
+})();
+</script>
+</body>
+</html>
